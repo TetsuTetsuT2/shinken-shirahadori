@@ -1,0 +1,1035 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+
+  <title>真剣白刃取り</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #050505;
+      touch-action: manipulation;
+      user-select: none;
+      -webkit-user-select: none;
+      font-family:
+        "Hiragino Mincho ProN",
+        "Yu Mincho",
+        "YuMincho",
+        serif;
+    }
+
+    body {
+      color: #f5f0df;
+    }
+
+    #game {
+      position: relative;
+      width: 100%;
+      height: 100dvh;
+      min-height: 100vh;
+      overflow: hidden;
+
+      background:
+        radial-gradient(
+          circle at center,
+          #24201a 0%,
+          #111 45%,
+          #020202 100%
+        );
+
+      cursor: pointer;
+    }
+
+    /* -------------------------
+       背景
+    ------------------------- */
+
+    .moon {
+      position: absolute;
+      top: 7%;
+      right: 8%;
+
+      width: 85px;
+      height: 85px;
+
+      border-radius: 50%;
+
+      background: rgba(230, 215, 170, 0.13);
+
+      box-shadow:
+        0 0 35px rgba(230, 215, 170, 0.08);
+    }
+
+    .ground {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+
+      width: 100%;
+      height: 22%;
+
+      background:
+        linear-gradient(
+          to bottom,
+          rgba(0, 0, 0, 0),
+          rgba(50, 35, 20, 0.5)
+        );
+    }
+
+    /* -------------------------
+       タイトル
+    ------------------------- */
+
+    #title {
+      position: absolute;
+      top: 5%;
+      left: 0;
+
+      width: 100%;
+
+      text-align: center;
+
+      font-size: clamp(28px, 8vw, 46px);
+      font-weight: bold;
+
+      letter-spacing: 0.15em;
+
+      color: #eee5cc;
+
+      text-shadow:
+        0 2px 4px #000,
+        0 0 12px rgba(255, 230, 180, 0.15);
+    }
+
+    #version {
+      display: block;
+      margin-top: 6px;
+
+      font-family: sans-serif;
+      font-size: 11px;
+      letter-spacing: 0.15em;
+
+      color: #777;
+    }
+
+    /* -------------------------
+       メッセージ
+    ------------------------- */
+
+    #message {
+      position: absolute;
+      top: 25%;
+      left: 0;
+
+      width: 100%;
+      padding: 0 20px;
+
+      text-align: center;
+
+      font-size: clamp(30px, 10vw, 55px);
+      font-weight: bold;
+
+      letter-spacing: 0.08em;
+
+      z-index: 20;
+
+      text-shadow:
+        0 3px 5px #000,
+        0 0 20px #000;
+    }
+
+    .slash-message {
+      color: #e24444 !important;
+
+      font-size: clamp(48px, 15vw, 80px) !important;
+
+      animation: slashFlash 0.12s ease-out;
+    }
+
+    @keyframes slashFlash {
+      0% {
+        transform: scale(1.7);
+        opacity: 0.2;
+      }
+
+      100% {
+        transform: scale(1);
+        opacity: 1;
+      }
+    }
+
+    /* -------------------------
+       刀
+    ------------------------- */
+
+    #sword {
+      position: absolute;
+
+      left: 50%;
+      top: 0;
+
+      width: 52px;
+      height: 230px;
+
+      transform: translate(-50%, -250px);
+
+      z-index: 10;
+
+      pointer-events: none;
+
+      transform-origin: center top;
+    }
+
+    .blade {
+      position: absolute;
+
+      left: 17px;
+      top: 0;
+
+      width: 17px;
+      height: 160px;
+
+      background:
+        linear-gradient(
+          90deg,
+          #777,
+          #f8f8f8 35%,
+          #aaa 65%,
+          #fff
+        );
+
+      clip-path:
+        polygon(
+          50% 0%,
+          100% 8%,
+          88% 100%,
+          12% 100%,
+          0% 8%
+        );
+
+      box-shadow:
+        0 0 10px rgba(255,255,255,0.3);
+    }
+
+    .guard {
+      position: absolute;
+
+      top: 156px;
+      left: 4px;
+
+      width: 44px;
+      height: 10px;
+
+      background: #9e7627;
+
+      border-radius: 50%;
+      border: 2px solid #4e3510;
+    }
+
+    .handle {
+      position: absolute;
+
+      top: 166px;
+      left: 13px;
+
+      width: 25px;
+      height: 64px;
+
+      border: 2px solid #24180e;
+
+      background:
+        repeating-linear-gradient(
+          45deg,
+          #5b2c1c,
+          #5b2c1c 6px,
+          #24150e 6px,
+          #24150e 12px
+        );
+
+      border-radius: 4px;
+    }
+
+    /* -------------------------
+       人物
+    ------------------------- */
+
+    #samurai {
+      position: absolute;
+
+      left: 50%;
+      bottom: 18%;
+
+      transform: translateX(-50%);
+
+      width: 130px;
+      height: 220px;
+
+      pointer-events: none;
+    }
+
+    .head {
+      position: absolute;
+
+      top: 5px;
+      left: 39px;
+
+      width: 52px;
+      height: 58px;
+
+      border-radius: 48%;
+
+      background: #d3ab87;
+
+      border: 3px solid #111;
+    }
+
+    .hair {
+      position: absolute;
+
+      top: -4px;
+      left: 3px;
+
+      width: 45px;
+      height: 24px;
+
+      border-radius: 50% 50% 20% 20%;
+
+      background: #111;
+    }
+
+    .body {
+      position: absolute;
+
+      top: 60px;
+      left: 25px;
+
+      width: 80px;
+      height: 105px;
+
+      border-radius: 15px 15px 5px 5px;
+
+      background:
+        linear-gradient(
+          90deg,
+          #292929,
+          #111
+        );
+
+      border: 2px solid #050505;
+    }
+
+    .arm-left,
+    .arm-right {
+      position: absolute;
+
+      top: 82px;
+
+      width: 18px;
+      height: 88px;
+
+      background: #222;
+
+      border-radius: 12px;
+    }
+
+    .arm-left {
+      left: 32px;
+      transform: rotate(-28deg);
+      transform-origin: bottom;
+    }
+
+    .arm-right {
+      right: 32px;
+      transform: rotate(28deg);
+      transform-origin: bottom;
+    }
+
+    .hands {
+      position: absolute;
+
+      top: 57px;
+      left: 50%;
+
+      transform: translateX(-50%);
+
+      font-family: sans-serif;
+      font-size: 55px;
+
+      z-index: 5;
+    }
+
+    /* -------------------------
+       結果
+    ------------------------- */
+
+    #result {
+      position: absolute;
+
+      left: 0;
+      bottom: 8%;
+
+      width: 100%;
+
+      padding: 0 25px;
+
+      text-align: center;
+
+      z-index: 30;
+    }
+
+    #reaction {
+      margin-bottom: 5px;
+
+      font-family: sans-serif;
+
+      font-size: clamp(28px, 8vw, 42px);
+
+      font-weight: bold;
+    }
+
+    #best {
+      min-height: 24px;
+      margin-bottom: 18px;
+
+      font-family: sans-serif;
+
+      font-size: 16px;
+
+      color: #d7bd76;
+    }
+
+    button {
+      min-width: 220px;
+
+      padding: 17px 25px;
+
+      border: 1px solid #9b7d3e;
+      border-radius: 5px;
+
+      background:
+        linear-gradient(
+          #302515,
+          #171109
+        );
+
+      color: #f3e8c8;
+
+      font-family:
+        "Hiragino Mincho ProN",
+        "Yu Mincho",
+        serif;
+
+      font-size: 21px;
+      font-weight: bold;
+
+      letter-spacing: 0.1em;
+
+      box-shadow:
+        0 4px 15px rgba(0,0,0,0.5);
+
+      cursor: pointer;
+    }
+
+    button:active {
+      transform: scale(0.96);
+    }
+
+    #instruction {
+      margin-top: 13px;
+
+      font-family: sans-serif;
+
+      font-size: 13px;
+
+      color: #777;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* 成功時 */
+
+    .success {
+      color: #f0d889 !important;
+    }
+
+    /* 失敗時 */
+
+    .failure {
+      color: #c94141 !important;
+    }
+
+  </style>
+</head>
+
+<body>
+
+<div id="game">
+
+  <div class="moon"></div>
+  <div class="ground"></div>
+
+  <div id="title">
+    真剣白刃取り
+    <span id="version">VERSION 0.1</span>
+  </div>
+
+  <div id="message">
+    真剣白刃取り
+  </div>
+
+  <!-- 刀 -->
+  <div id="sword">
+    <div class="blade"></div>
+    <div class="guard"></div>
+    <div class="handle"></div>
+  </div>
+
+  <!-- 人物 -->
+  <div id="samurai">
+
+    <div class="head">
+      <div class="hair"></div>
+    </div>
+
+    <div class="body"></div>
+
+    <div class="arm-left"></div>
+    <div class="arm-right"></div>
+
+    <div class="hands">🙏</div>
+
+  </div>
+
+  <!-- 結果・ボタン -->
+  <div id="result">
+
+    <div id="reaction"></div>
+
+    <div id="best"></div>
+
+    <button id="startButton">
+      ゲーム開始
+    </button>
+
+    <button id="retryButton" class="hidden">
+      もう一度
+    </button>
+
+    <div id="instruction">
+      「斬！！」が出たら画面をタップ
+    </div>
+
+  </div>
+
+</div>
+
+
+<script>
+
+  // ==========================================
+  // 真剣白刃取り Version 0.1
+  // ==========================================
+
+  const game = document.getElementById("game");
+
+  const message = document.getElementById("message");
+
+  const sword = document.getElementById("sword");
+
+  const reactionDisplay =
+    document.getElementById("reaction");
+
+  const bestDisplay =
+    document.getElementById("best");
+
+  const startButton =
+    document.getElementById("startButton");
+
+  const retryButton =
+    document.getElementById("retryButton");
+
+  const instruction =
+    document.getElementById("instruction");
+
+
+  // ゲーム状態
+  //
+  // idle    = 開始前
+  // waiting = 構えている
+  // falling = 刀が落下中
+  // result  = 結果表示
+
+  let gameState = "idle";
+
+  let attackTimer = null;
+
+  let attackStartTime = 0;
+
+  let swordAnimation = null;
+
+
+  // 刀が落ちる時間
+  const SWORD_FALL_DURATION = 700;
+
+
+  // ==========================================
+  // ベストタイム
+  // ==========================================
+
+  function getBestTime() {
+
+    const best =
+      localStorage.getItem("shirahadoriBest");
+
+    if (best === null) {
+      return null;
+    }
+
+    return Number(best);
+  }
+
+
+  function showBestTime() {
+
+    const best = getBestTime();
+
+    if (best === null) {
+
+      bestDisplay.textContent =
+        "ベストタイム：---";
+
+    } else {
+
+      bestDisplay.textContent =
+        "ベストタイム：" + best + " ms";
+
+    }
+
+  }
+
+
+  // ==========================================
+  // ゲーム開始
+  // ==========================================
+
+  function startGame() {
+
+    clearTimeout(attackTimer);
+
+    if (swordAnimation) {
+
+      swordAnimation.cancel();
+
+      swordAnimation = null;
+
+    }
+
+
+    gameState = "waiting";
+
+
+    sword.style.transform =
+      "translate(-50%, -250px)";
+
+
+    message.textContent =
+      "構えろ……";
+
+    message.className = "";
+
+
+    reactionDisplay.textContent = "";
+
+    reactionDisplay.className = "";
+
+
+    startButton.classList.add("hidden");
+
+    retryButton.classList.add("hidden");
+
+
+    instruction.textContent =
+      "まだ押すな……";
+
+
+    // 1.5秒～4秒
+    const waitTime =
+      1500 + Math.random() * 2500;
+
+
+    attackTimer =
+      setTimeout(startAttack, waitTime);
+
+  }
+
+
+  // ==========================================
+  // 刀を振り下ろす
+  // ==========================================
+
+  function startAttack() {
+
+    if (gameState !== "waiting") {
+      return;
+    }
+
+
+    gameState = "falling";
+
+
+    message.textContent =
+      "斬！！";
+
+    message.className =
+      "slash-message";
+
+
+    instruction.textContent =
+      "画面をタップ！！";
+
+
+    // ここから反応速度計測開始
+    attackStartTime =
+      performance.now();
+
+
+    const fallDistance =
+      Math.min(
+        window.innerHeight * 0.62,
+        520
+      );
+
+
+    swordAnimation =
+      sword.animate(
+
+        [
+          {
+            transform:
+              "translate(-50%, -250px)"
+          },
+
+          {
+            transform:
+              "translate(-50%, " +
+              fallDistance +
+              "px)"
+          }
+        ],
+
+        {
+          duration:
+            SWORD_FALL_DURATION,
+
+          easing:
+            "linear",
+
+          fill:
+            "forwards"
+        }
+
+      );
+
+
+    swordAnimation.onfinish =
+      function () {
+
+        if (gameState !== "falling") {
+          return;
+        }
+
+        // 何も押さなかった
+        showFailure(
+          SWORD_FALL_DURATION,
+          "斬られた！"
+        );
+
+      };
+
+  }
+
+
+  // ==========================================
+  // 画面タップ
+  // ==========================================
+
+  function handleTap() {
+
+    // ゲーム待機中
+    if (gameState === "waiting") {
+
+      clearTimeout(attackTimer);
+
+      showFalseStart();
+
+      return;
+
+    }
+
+
+    // 刀落下中
+    if (gameState === "falling") {
+
+      const now =
+        performance.now();
+
+
+      const reaction =
+        Math.round(
+          now - attackStartTime
+        );
+
+
+      // 刀をその場で停止
+      if (swordAnimation) {
+
+        swordAnimation.pause();
+
+      }
+
+
+      if (reaction <= 250) {
+
+        showSuccess(reaction);
+
+      } else {
+
+        showFailure(
+          reaction,
+          "斬られた！"
+        );
+
+      }
+
+    }
+
+  }
+
+
+  // ==========================================
+  // 成功
+  // ==========================================
+
+  function showSuccess(reaction) {
+
+    gameState = "result";
+
+
+    message.textContent =
+      "真剣白刃取り成功！";
+
+    message.className =
+      "success";
+
+
+    reactionDisplay.textContent =
+      reaction + " ms";
+
+    reactionDisplay.className =
+      "success";
+
+
+    const best =
+      getBestTime();
+
+
+    if (
+      best === null ||
+      reaction < best
+    ) {
+
+      localStorage.setItem(
+        "shirahadoriBest",
+        reaction
+      );
+
+
+      bestDisplay.textContent =
+        "新記録！ " +
+        reaction +
+        " ms";
+
+    } else {
+
+      showBestTime();
+
+    }
+
+
+    showRetry();
+
+  }
+
+
+  // ==========================================
+  // 失敗
+  // ==========================================
+
+  function showFailure(
+    reaction,
+    text
+  ) {
+
+    gameState = "result";
+
+
+    message.textContent =
+      text;
+
+    message.className =
+      "failure";
+
+
+    reactionDisplay.textContent =
+      reaction + " ms";
+
+    reactionDisplay.className =
+      "failure";
+
+
+    showBestTime();
+
+    showRetry();
+
+  }
+
+
+  // ==========================================
+  // お手つき
+  // ==========================================
+
+  function showFalseStart() {
+
+    gameState = "result";
+
+
+    message.textContent =
+      "お手つき！";
+
+    message.className =
+      "failure";
+
+
+    reactionDisplay.textContent =
+      "早すぎる！";
+
+    reactionDisplay.className =
+      "failure";
+
+
+    instruction.textContent =
+      "「斬！！」まで待て";
+
+
+    showBestTime();
+
+    showRetry();
+
+  }
+
+
+  // ==========================================
+  // 再プレイ
+  // ==========================================
+
+  function showRetry() {
+
+    retryButton.classList.remove(
+      "hidden"
+    );
+
+    instruction.textContent =
+      "もう一度挑戦";
+
+  }
+
+
+  // ==========================================
+  // ボタン
+  // ==========================================
+
+  startButton.addEventListener(
+    "click",
+    function (event) {
+
+      event.stopPropagation();
+
+      startGame();
+
+    }
+  );
+
+
+  retryButton.addEventListener(
+    "click",
+    function (event) {
+
+      event.stopPropagation();
+
+      startGame();
+
+    }
+  );
+
+
+  // ボタンを押した瞬間が
+  // ゲーム画面タップと誤認されるのを防ぐ
+
+  startButton.addEventListener(
+    "pointerdown",
+    function (event) {
+
+      event.stopPropagation();
+
+    }
+  );
+
+
+  retryButton.addEventListener(
+    "pointerdown",
+    function (event) {
+
+      event.stopPropagation();
+
+    }
+  );
+
+
+  // ==========================================
+  // 画面全体タップ
+  // ==========================================
+
+  game.addEventListener(
+    "pointerdown",
+    function () {
+
+      handleTap();
+
+    }
+  );
+
+
+  // ==========================================
+  // 初期表示
+  // ==========================================
+
+  showBestTime();
+
+</script>
+
+</body>
+</html>

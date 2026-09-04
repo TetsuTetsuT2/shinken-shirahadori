@@ -6,6 +6,16 @@
 
   <title>真剣白刃取り</title>
 
+  <!-- Google tag (GA4) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-2H4BBR4LL7"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-2H4BBR4LL7');
+  </script>
+
+
   <style>
     * {
       box-sizing: border-box;
@@ -630,6 +640,20 @@
 
 <script>
 
+
+  // ==========================================
+  // GA4 イベント送信
+  // ==========================================
+  function trackEvent(eventName, params = {}) {
+    if (typeof gtag === "function") {
+      gtag("event", eventName, {
+        game_name: "shinken_shirahadori",
+        game_version: "0.2",
+        ...params
+      });
+    }
+  }
+
   // ==========================================
   // 真剣白刃取り Version 0.1
   // ==========================================
@@ -845,7 +869,8 @@
         // 何も押さなかった
         showFailure(
           SWORD_FALL_DURATION,
-          "斬られた！"
+          "斬られた！",
+          "timeout"
         );
 
       };
@@ -900,7 +925,8 @@
 
         showFailure(
           reaction,
-          "斬られた！"
+          "斬られた！",
+          "late_tap"
         );
 
       }
@@ -936,10 +962,19 @@
     const best =
       getBestTime();
 
+    const isNewRecord =
+      best === null ||
+      reaction < best;
+
+    trackEvent("game_success", {
+      reaction_time_ms: reaction,
+      new_record: isNewRecord,
+      previous_best_ms: best === null ? -1 : best
+    });
+
 
     if (
-      best === null ||
-      reaction < best
+      isNewRecord
     ) {
 
       localStorage.setItem(
@@ -971,8 +1006,14 @@
 
   function showFailure(
     reaction,
-    text
+    text,
+    reason = "unknown"
   ) {
+
+    trackEvent("game_fail", {
+      reaction_time_ms: reaction,
+      failure_reason: reason
+    });
 
     gameState = "result";
 
@@ -1003,6 +1044,8 @@
   // ==========================================
 
   function showFalseStart() {
+
+    trackEvent("premature_tap");
 
     gameState = "result";
 
@@ -1058,6 +1101,10 @@
 
       event.stopPropagation();
 
+      trackEvent("game_start", {
+        start_type: "initial"
+      });
+
       startGame();
 
     }
@@ -1069,6 +1116,12 @@
     function (event) {
 
       event.stopPropagation();
+
+      trackEvent("game_retry");
+
+      trackEvent("game_start", {
+        start_type: "retry"
+      });
 
       startGame();
 

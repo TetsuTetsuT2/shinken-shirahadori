@@ -6,12 +6,12 @@
 
   <title>真剣白刃取り</title>
 
-  <!-- Google tag (GA4) / 真剣白刃取り Version 0.3 -->
+  <!-- Google tag (GA4) / 真剣白刃取り Version 0.5 -->
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-6TYE8QMQ6R"></script>
   <script>
     const GA4_MEASUREMENT_ID = "G-6TYE8QMQ6R";
     const GAME_NAME = "shinken_shirahadori";
-    const GAME_VERSION = "0.3";
+    const GAME_VERSION = "0.5";
 
     // URLの traffic_* を取得し、同一タブ内では sessionStorage に保持する。
     const ga4UrlParams = new URLSearchParams(window.location.search);
@@ -48,12 +48,24 @@
     // 自動 page_view にも共通パラメータを付与する。
     gtag("set", window.ga4Context);
 
-    const ga4Config = {};
+    const ga4Config = {
+      // 自動 page_view は停止し、下で共通パラメータ付きの page_view を1回送る。
+      send_page_view: false
+    };
+
     if (ga4UrlParams.get("debug") === "1") {
       ga4Config.debug_mode = true;
     }
 
     gtag("config", GA4_MEASUREMENT_ID, ga4Config);
+
+    // page_view にも game_name / game_version / traffic_* を確実に付与する。
+    gtag("event", "page_view", {
+      ...window.ga4Context,
+      page_title: document.title,
+      page_location: window.location.href,
+      page_path: window.location.pathname + window.location.search
+    });
   </script>
 
 
@@ -617,7 +629,7 @@
 
   <div id="title">
     真剣白刃取り
-    <span id="version">VERSION 0.3</span>
+    <span id="version">VERSION 0.5</span>
   </div>
 
   <div id="message">
@@ -692,7 +704,7 @@
     gtag("event", eventName, {
       ...(window.ga4Context || {
         game_name: "shinken_shirahadori",
-        game_version: "0.3",
+        game_version: "0.5",
         traffic_source: "direct",
         traffic_medium: "none",
         traffic_campaign: "none",
@@ -703,7 +715,7 @@
   }
 
   // ==========================================
-  // 真剣白刃取り Version 0.3
+  // 真剣白刃取り Version 0.5
   // ==========================================
 
   const game = document.getElementById("game");
@@ -866,6 +878,14 @@
       play_no: playCount
     });
 
+    // 1プレイが結果まで到達したことを計測
+    trackEvent("game_complete", {
+      result_type: "success",
+      reaction_time_ms: reaction,
+      new_record: isNewRecord,
+      play_no: playCount
+    });
+
     if (isNewRecord) {
       localStorage.setItem("shirahadoriBest", reaction);
       bestDisplay.textContent = "新記録！ " + reaction + " ms";
@@ -890,6 +910,14 @@
       play_no: playCount
     });
 
+    // 1プレイが結果まで到達したことを計測
+    trackEvent("game_complete", {
+      result_type: resultType,
+      reaction_time_ms: reaction,
+      new_record: false,
+      play_no: playCount
+    });
+
     message.textContent = text;
     message.className = "failure";
     reactionDisplay.textContent = reaction + " ms";
@@ -906,6 +934,13 @@
     gameState = "result";
 
     trackEvent("game_result", {
+      result_type: "premature",
+      new_record: false,
+      play_no: playCount
+    });
+
+    // お手つきも1プレイ終了として計測
+    trackEvent("game_complete", {
       result_type: "premature",
       new_record: false,
       play_no: playCount
@@ -940,6 +975,13 @@
 
   retryButton.addEventListener("click", function (event) {
     event.stopPropagation();
+
+    // 「もう一度」が実際に押された回数を計測
+    trackEvent("retry", {
+      from_play_no: playCount,
+      next_play_no: playCount + 1
+    });
+
     beginGame("retry");
   });
 
